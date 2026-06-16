@@ -1,1 +1,5 @@
-[Открыть Word-файл](Ujujate Edetabel – Eesti ujumisvõistluste haldussüsteem.pdf)
+# Ujujate Edetabel – Eesti ujumisvõistluste haldussüsteem
+
+## Dokumentatsioon
+
+📄 [Projekti dokumentatsioon (PDF)](Dokumentatsioon.pdf)
