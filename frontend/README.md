@@ -108,4 +108,4 @@ Rakendus on suurepärane näide sellest, kuidas kaasaegseid veebitehnoloogiaid s
 
 ## Autor ja kontakt
 
-Projekti autor on [sinu nimi]. Rakendus on loodud õppeprojektina, et demonstreerida kaasaegsete veebitehnoloogiate kasutamist praktilises rakenduses. Kõik küsimused, ettepanekud ja tagasiside on teretulnud. Projekt on avatud edasiarendamiseks ja koostööks – kui sul on ideid, kuidas rakendust veelgi paremaks muuta, või kui soovid ise panustada, siis võta julgelt ühendust. Loodetavasti on see rakendus kasulik kõigile Eesti ujumishuvilistele ja aitab kaasa ujumisspordi arengule Eestis.
+Projekti autor on Viktoria. Rakendus on loodud õppeprojektina, et demonstreerida kaasaegsete veebitehnoloogiate kasutamist praktilises rakenduses. Kõik küsimused, ettepanekud ja tagasiside on teretulnud. Projekt on avatud edasiarendamiseks ja koostööks – kui sul on ideid, kuidas rakendust veelgi paremaks muuta, või kui soovid ise panustada, siis võta julgelt ühendust. Loodetavasti on see rakendus kasulik kõigile Eesti ujumishuvilistele ja aitab kaasa ujumisspordi arengule Eestis.
