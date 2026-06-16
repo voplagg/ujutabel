@@ -1,111 +1,246 @@
-Muidugi! Siin on mahukam ja põhjalikum **README.md** fail, mis kirjeldab kogu projekti üksikasjalikult eesti keeles.
+Ujujate Edetabel – Eesti ujumisvõistluste haldussüsteem
+1. Sissejuhatus
+Ujujate Edetabel on täielik veebirakendus Eesti ujumisvõistluste, sportlaste, distantside ja tulemuste haldamiseks ning kuvamiseks. Rakendus võimaldab nii võistluste korraldajatel kui ka spordihuvilistel ühes keskkonnas jälgida kõiki olulisi andmeid. Süsteem koosneb esiosast (React + Vite) ja tagumisest osast (Node.js + Express), andmed hoitakse MySQL andmebaasis. Rakendus on täielikult eestikeelne ja mõeldud kasutamiseks nii arvutis kui ka mobiilseadmetes tänu responsiivsele disainile.
 
----
+Projekti peamine eesmärk on pakkuda lihtsat ja visuaalselt meeldivat keskkonda, kus saab hallata ujumisvõistluste andmeid, lisada tulemusi ja vaadata, kes on parimad ujujad erinevatel distantsidel. Rakendus on kasulik nii võistluste korraldajatele, treeneritele kui ka sportlastele, kes soovivad jälgida oma arengut ja võrrelda tulemusi teistega.
 
-# Ujujate Edetabel – Eesti ujumisvõistluste haldussüsteem
+2. Kasutatud tehnoloogiad
+Esiosa: React 19 koos Vite arenduskeskkonnaga, mis võimaldab dünaamiliste ja reageerivate kasutajaliideste loomist ning kiiret lehtede laadimist. CSS-i abil on loodud puhas ja kaasaegne disain, mis kohandub automaatselt erinevate ekraanisuurustega.
 
-## Sissejuhatus
+Tagumine osa: Node.js koos Expressi raamistikuga, mis pakub REST API liidest andmete pärimiseks ja muutmiseks. Kasutatakse CORS-i, et võimaldada esiosal suhelda tagumise osaga ilma ristpäringu probleemideta.
 
-Ujujate Edetabel on täielik ja mitmekülgne veebirakendus, mis on loodud spetsiaalselt Eesti ujumisvõistluste, sportlaste, distantside ja tulemuste haldamiseks ning kuvamiseks. See süsteem võimaldab nii võistluste korraldajatel kui ka tavalistel spordihuvilistel ühes keskkonnas jälgida kõiki olulisi andmeid seoses ujumisvõistlustega. Rakendus koosneb kahest põhiosast – esiosa on loodud Reacti ja Vite abil, tagumine osa aga Node.js ja Expressi baasil, andmed hoitakse MySQL andmebaasis. Kogu rakendus on üles ehitatud tänapäevasele klient-server arhitektuurile, mis tagab andmete kiire ja usaldusväärse vahetamise ning võimaldab rakendust hõlpsasti laiendada ja kohandada vastavalt kasvavatele vajadustele.
+Andmebaas: MySQL koos mysql2 teegiga, mis võimaldab turvalist ja tõhusat suhtlust andmebaasiga. Andmed vahetatakse JSON vormingus.
 
-Projekti peamine eesmärk on pakkuda lihtsat, intuitiivset ja visuaalselt meeldivat keskkonda, kus saab hallata ujumisvõistluste andmeid, lisada tulemusi ja vaadata, kes on parimad ujujad erinevatel distantsidel. Rakendus on mõeldud kasutamiseks nii võistluste korraldajatele, treeneritele kui ka tavalistele spordihuvilistele, kes soovivad olla kursis Eesti ujumismaailma uudistega ja parimate sportlaste tulemustega. Tänu lihtsale ja selgele kasutajaliidesele saab igaüks kiiresti ülevaate toimuvast ja vajadusel ka andmeid muuta või täiendada. Rakendus on loodud eesti keeles, mis muudab selle kohalikele kasutajatele eriti arusaadavaks ja mugavaks kasutada.
+3. Andmebaasi struktuur
+Andmebaas kannab nime ujutabel ja sisaldab nelja põhitabelit. Allpool on iga tabeli SQL kirjeldus koos veergude selgitustega.
 
-Rakendus on mõeldud igapäevaseks kasutamiseks nii väikestel kohalikel võistlustel kui ka suurematel üleriigilistel üritustel. See võimaldab korraldajatel hoida kõiki andmeid ühes kohas, vältida paberdokumentide hulka ja teha andmete otsimine ning analüüsimine kiireks ja lihtsaks. Sportlastele ja treeneritele annab rakendus võimaluse jälgida oma arengut ja võrrelda oma tulemusi teiste sportlastega, mis on oluline motivatsiooni säilitamiseks ja treeningute planeerimiseks.
+3.1. Võistluste tabel (voistlused)
+sql
+CREATE TABLE voistlused (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nimi VARCHAR(255) NOT NULL,
+    kuupaev DATE NOT NULL,
+    kursus VARCHAR(50),
+    linn VARCHAR(100)
+);
+Veerg	Tüüp	Kirjeldus
+id	INT	Unikaalne identifikaator (primaarvõti)
+nimi	VARCHAR(255)	Võistluse nimi
+kuupaev	DATE	Toimumise kuupäev
+kursus	VARCHAR(50)	Basseini tüüp (25m / 50m)
+linn	VARCHAR(100)	Toimumise linn
+3.2. Sportlaste tabel (sportlased)
+sql
+CREATE TABLE sportlased (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nimi VARCHAR(100) NOT NULL,
+    perenimi VARCHAR(100) NOT NULL,
+    synniaeg DATE
+);
+Veerg	Tüüp	Kirjeldus
+id	INT	Unikaalne identifikaator (primaarvõti)
+nimi	VARCHAR(100)	Sportlase eesnimi
+perenimi	VARCHAR(100)	Sportlase perekonnanimi
+synniaeg	DATE	Sünniaeg (valikuline)
+3.3. Distantside tabel (distantsid)
+sql
+CREATE TABLE distantsid (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nimi VARCHAR(100) NOT NULL,
+    meetrit INT NOT NULL,
+    viis ENUM('vabalt', 'rinnuli', 'selili', 'liblikas')
+);
+Veerg	Tüüp	Kirjeldus
+id	INT	Unikaalne identifikaator (primaarvõti)
+nimi	VARCHAR(100)	Distantsi nimi (nt "50m vabalt")
+meetrit	INT	Pikkus meetrites
+viis	ENUM	Ujumisviis (vabalt/rinnuli/selili/liblikas)
+3.4. Tulemuste tabel (tulemused)
+sql
+CREATE TABLE tulemused (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    voistlus_id INT NOT NULL,
+    sportlane_id INT NOT NULL,
+    distants_id INT NOT NULL,
+    aeg DECIMAL(8,3) NOT NULL,
+    koht INT,
+    FOREIGN KEY (voistlus_id) REFERENCES voistlused(id),
+    FOREIGN KEY (sportlane_id) REFERENCES sportlased(id),
+    FOREIGN KEY (distants_id) REFERENCES distantsid(id)
+);
+Veerg	Tüüp	Kirjeldus
+id	INT	Unikaalne identifikaator (primaarvõti)
+voistlus_id	INT	Viide võistlusele (võõrvõti)
+sportlane_id	INT	Viide sportlasele (võõrvõti)
+distants_id	INT	Viide distantsile (võõrvõti)
+aeg	DECIMAL(8,3)	Aeg sekundites (nt 25.500)
+koht	INT	Võistlusel saavutatud koht
+4. Backendi API kirjeldus
+Backend pakub REST API liidest aadressil http://localhost:5000/api. Kõik päringud tagastavad andmed JSON vormingus.
 
-## Tehnoloogiad ja arenduskeskkond
+4.1. Peamised API otspunktid
+Meetod	URL	Kirjeldus
+GET	/competitions	Kõik võistlused (sorteeritud kuupäeva järgi)
+GET	/sportlased	Kõik sportlased
+GET	/distantsid	Kõik distantsid (sorteeritud meetrite järgi)
+POST	/distantsid	Lisa uus distants
+PUT	/distantsid/{id}	Muuda distantsi
+DELETE	/distantsid/{id}	Kustuta distants
+GET	/tulemused	Kõik tulemused koos sportlaste, distantside ja võistluste nimedega
+POST	/tulemused	Lisa uus tulemus
+PUT	/tulemused/{id}	Muuda tulemust
+DELETE	/tulemused/{id}	Kustuta tulemus
+GET	/edetabel	Edetabel iga sportlase parimate aegadega distantsiti
+4.2. Koodinäide – distantsi lisamine (POST)
+javascript
+// Päringu näide Postmanis või koodis
+fetch('http://localhost:5000/api/distantsid', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+        nimi: '100m rinnuli',
+        meetrit: 100,
+        viis: 'rinnuli'
+    })
+})
+.then(response => response.json())
+.then(data => console.log(data));
+// Vastus: { id: 5, nimi: '100m rinnuli', meetrit: 100, viis: 'rinnuli' }
+4.3. Koodinäide – edetabeli pärimine (GET)
+javascript
+// Päring edetabeli andmete saamiseks
+fetch('http://localhost:5000/api/edetabel')
+    .then(response => response.json())
+    .then(data => console.log(data));
+// Vastus: [{ distants: '50m vabalt', sportlane: 'Mari Maasikas', parim_aeg: 25.500, ... }]
+4.4. Koodinäide – tulemuse lisamine (POST)
+javascript
+fetch('http://localhost:5000/api/tulemused', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+        voistlus_id: 1,
+        sportlane_id: 2,
+        distants_id: 3,
+        aeg: 25.500,
+        koht: 1
+    })
+})
+.then(response => response.json())
+.then(data => console.log(data));
+5. Esiosa komponendid
+Rakenduse esiosa koosneb viiest põhikomponendist, mis on loodud modulaarselt ja taaskasutatavalt.
 
-Rakendus on ehitatud kaasaegsete veebitehnoloogiate baasil, mis tagavad kiiruse, usaldusväärsuse ja lihtsa hooldatavuse. Esiosa kasutab Reacti versiooni 19 koos Vite arenduskeskkonnaga. React on üks populaarsemaid JavaScripti raamistikke kasutajaliideste loomiseks, mis võimaldab luua dünaamilisi ja reageerivaid komponente. Vite on tänapäevane ehitusvahend, mis pakub äärmiselt kiiret arendusprotsessi tänu oma moodulitele ja kiirele lehtede laadimisele. CSS-i abil on loodud puhas ja kaasaegne disain, mis kohandub automaatselt erinevate ekraanisuurustega tänu responsiivsele kujundusele. Kogu kasutajaliides on optimeeritud nii suurtele ekraanidele kui ka mobiilseadmetele, tagades järjepideva kasutuskogemuse sõltumata seadmest.
+5.1. App komponent
+App komponent on rakenduse juur, mis haldab navigatsiooni ja lehtede vahetamist. See sisaldab navigatsiooniriba viie nupuga – pealeht, võistlused, distantsid, tulemused ja edetabel. Iga nupu vajutamisel muutub praegune leht ja renderdatakse vastav komponent.
 
-Tagumine osa on realiseeritud Node.js keskkonnas Expressi raamistikuga. Node.js võimaldab JavaScripti käivitada serveripoolses keskkonnas, Express aga lihtsustab REST API loomist ja pakub võimsaid vahendeid päringute haldamiseks. Backend pakub REST API liidest, mille kaudu esiosa saab andmeid pärida ja muuta. Andmete salvestamiseks kasutatakse MySQL andmebaasi koos mysql2 teegiga, mis võimaldab turvalist ja tõhusat suhtlust andmebaasiga. MySQL on üks maailma populaarsemaid relatsioonilisi andmebaasihaldureid, mis tagab andmete terviklikkuse, kiire jõudluse ja laialdase toe. Lisaks on kasutatud CORS-i, et võimaldada esiosal suhelda tagumise osaga ilma ristpäringu probleemideta, ning JSON-i andmevormingut, mis on kergekaaluline ja hõlpsasti töödeldav nii serveris kui ka kliendi poolel.
+jsx
+// Näide App komponendi navigatsioonist
+const [currentPage, setCurrentPage] = useState("home");
 
-## Andmebaasi struktuur ja andmemudel
+<button onClick={() => setCurrentPage("voistlused")}>
+    🏆 Võistlused
+</button>
+{currentPage === "voistlused" && <Voistlused voistlused={competitions} />}
+5.2. Võistluste komponent (Voistlused)
+Võimaldab kasutajal võistlusi otsida nime järgi ja filtreerida kuupäeva alusel (kõik / eelseisvad / toimunud). Iga võistlus kuvatakse kaardina, millel klõpsates avaneb modaalaken üksikasjalike andmetega.
 
-Andmebaas kannab nime ujutabel ja see sisaldab nelja põhitabelit, mis hoiavad kogu rakenduse andmeid. Iga tabel on hoolikalt kavandatud, et tagada andmete loogiline paigutus ja tõhus päringute tegemine. Esimene tabel on voistlused, kuhu salvestatakse kõik ujumisvõistlused. Igal võistlusel on unikaalne identifikaator, mis on primaarvõti ja võimaldab igale võistlusele viidata teistes tabelites. Lisaks salvestatakse võistluse nimi, toimumise kuupäev, basseini tüüp ehk kursus (tavaliselt 25 meetrit lühirajal või 50 meetrit pikal rajal) ja linn, kus võistlus toimub. Need andmed võimaldavad kasutajatel võistlusi üheselt tuvastada ja nende vahel eristada.
+jsx
+// Filtreerimise loogika
+const filteredCompetitions = voistlused.filter(competition => {
+    const matchesSearch = competition.nimi.toLowerCase().includes(searchTerm.toLowerCase());
+    const competitionDate = new Date(competition.kuupaev);
+    let matchesType = true;
+    if (filterType === "upcoming") matchesType = competitionDate >= currentDate;
+    if (filterType === "past") matchesType = competitionDate < currentDate;
+    return matchesSearch && matchesType;
+});
+5.3. Distantside komponent (Distantsid)
+Võimaldab hallata kõiki ujumisdistantsi – lisada uusi, muuta olemasolevaid ja kustutada neid. Kõik toimingud toimuvad modaalakendes koos vastavate vormidega.
 
-Teine tabel on sportlased, mis sisaldab kõikide ujujate andmeid. Igal sportlasel on oma unikaalne identifikaator, eesnimi, perekonnanimi ja sünniaeg. Kuigi sünniaeg ei ole praegu aktiivselt kasutusel, võimaldab see tulevikus lisada vanuseklasside järgi grupeerimist ja muid analüüse. Sportlaste tabel on oluline, sest see võimaldab jälgida iga ujuja arengut ja tema tulemusi erinevatel võistlustel ja distantsidel.
+jsx
+// Distantsi lisamise funktsioon
+const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (editing) {
+        await updateDistants(editing.id, formData);
+    } else {
+        await addDistants(formData);
+    }
+    setShowForm(false);
+    setEditing(null);
+    setFormData({ nimi: "", meetrit: "", viis: "" });
+    loadDistantsid();
+};
+5.4. Tulemuste komponent (Tulemused)
+Võimaldab hallata kõiki võistlustulemusi – filtreerida võistluse järgi, lisada uusi, muuta ja kustutada olemasolevaid. Aeg kuvatakse inimesesõbralikus vormingus (minutid:sekundid).
 
-Kolmas tabel on distantsid, kuhu salvestatakse kõik võimalikud ujumisdistantsid. Igal distantsil on oma identifikaator, nimi (näiteks 50 meetrit vabalt või 100 meetrit rinnuli), pikkus meetrites ja ujumisviis, milleks võib olla vabalt, rinnuli, selili või liblikas. See tabel võimaldab tulemusi täpselt kategoriseerida ja hiljem võrrelda ainult samadel distantsidel saavutatud tulemusi, mis on edetabelite koostamisel ülioluline.
+jsx
+// Aja vormindamine
+const formatAeg = (aeg) => {
+    if (!aeg) return "-";
+    const minutid = Math.floor(aeg / 60);
+    const sekundid = (aeg % 60).toFixed(2);
+    return minutid > 0 ? `${minutid}:${sekundid.toString().padStart(5, '0')}` : `${sekundid}s`;
+};
+5.5. Edetabeli komponent (Edetabel)
+Kuvab parimad tulemused, rühmitades need distantside kaupa. Kolm parimat sportlast iga distantsi kohta on tähistatud medalitega (🥇🥈🥉). Kasutaja saab filtreerida edetabelit distantsi järgi.
 
-Neljas ja kõige olulisem tabel on tulemused, mis seob omavahel kõik eelnevad tabelid. Igas tulemuses on viide võistlusele, sportlasele ja distantsile, kasutades võõrvõtmeid, mis tagavad andmete terviklikkuse. Lisaks salvestatakse sportlase saavutatud aeg sekundites kümnendiku täpsusega ja koht, mille ta võistlusel sai. Aeg on salvestatud kümnendarvuna, mis võimaldab täpset järjestamist ja võrdlemist. Koht on täisarv, mis näitab, mitmendaks sportlane võistlusel tuli. Kõik tabelid on normaliseeritud ja kasutavad primaar- ja võõrvõtmeid, mis tagab andmete järjepidevuse ja väldib dubleerimist, samuti võimaldab teha keerukaid liitpäringuid, mis on vajalikud edetabelite ja statistika koostamiseks.
+jsx
+// Edetabeli rühmitamine distantside kaupa
+const groupedEdetabel = filteredEdetabel.reduce((acc, item) => {
+    if (!acc[item.distants]) acc[item.distants] = [];
+    acc[item.distants].push(item);
+    return acc;
+}, {});
+6. Kasutajaliidese disain
+Rakenduse visuaalne disain on lihtne ja kaasaegne – helehall taust, tumesinine tekst ja valged kaardid pehmete varjudega. Navigatsiooniriba asub lehe ülaosas ja on alati nähtav, aktiivne leht on esile tõstetud tumeda taustaga. Kõik modaalaknad sulguvad nii ristinupust kui ka taustale klõpsates.
 
-## Backendi API üksikasjalik kirjeldus
+Rakendus on täielikult responsiivne – suurtel ekraanidel kuvatakse andmed mitmes veerus, väiksematel ekraanidel kohandub paigutus üheveeruliseks. Tabelid on horisontaalselt keritavad, mis on eriti oluline telefonis kasutamisel.
 
-Backend pakub REST API liidest, mis asub aadressil http://localhost:5000/api ja võimaldab esiosal teha kõiki vajalikke toiminguid andmetega. Kõik päringud tagastavad andmed JSON vormingus, mis on kergesti töödeldav nii JavaScriptis kui ka teistes programmeerimiskeeltes. Esimese võimalusena saab pärida kõiki võistlusi GET päringuga aadressile /competitions, mis tagastab kõik andmebaasis olevad võistlused, sorteerituna kuupäeva järgi nii, et uuemad võistlused on esimesed. See võimaldab kasutajatel kiiresti näha, millised võistlused on kõige värskemad või millised on tulemas.
+7. Paigaldamine ja käivitamine
+7.1. Eeldused
+Node.js (versioon 18 või uuem)
 
-Samuti on võimalik pärida kõiki sportlasi GET päringuga aadressile /sportlased, mis tagastab kõikide sportlaste nimed ja muud andmed, mida on vaja tulemuste lisamisel ja kuvamisel. See päring on eriti oluline tulemuste lisamise vormis, kus kasutaja saab valida sportlase rippmenüüst.
+MySQL (versioon 8 või uuem)
 
-Distantside haldus on täielikult realiseeritud ja sisaldab kõiki nelja põhilist CRUD operatsiooni. GET päringuga aadressile /distantsid saab kätte kõik olemasolevad distantsid, mis on järjestatud meetrite arvu järgi alates lühematest, et kasutajal oleks lihtsam ülevaadet saada. POST päringuga samale aadressile saab lisada uue distantsi, edastades päringu kehas JSON objekti, mis sisaldab distantsi nime, meetrite arvu ja ujumisviisi. PUT päringuga aadressile /distantsid/id saab muuta olemasoleva distantsi andmeid, kus id asemel tuleb panna konkreetse distantsi identifikaator. DELETE päringuga samale aadressile saab distantsi kustutada, mis eemaldab selle andmebaasist. Enne kustutamist on soovitatav veenduda, et sellel distantsil pole viivaid tulemusi, et vältida andmebaasi terviklikkuse rikkumist.
+7.2. Andmebaasi loomine
+sql
+CREATE DATABASE ujutabel CHARACTER SET utf8mb4 COLLATE utf8mb4_estonian_ci;
+-- Seejärel loo neli tabelit vastavalt punktis 3 toodud SQL kirjeldustele
+7.3. Andmebaasi ühenduse seadistamine
+Failis backend/db.js määra õiged andmebaasi ühenduse andmed:
 
-Tulemuste haldus on sarnane distantside haldusega, kuid veidi keerukam, sest tulemused seovad endas kolme erinevat tabelit. GET päringuga aadressile /tulemused saadakse kõik tulemused koos sportlaste nimede, distantside nimede ja võistluste nimedega. See on võimalik tänu liitpäringutele, mis ühendavad mitu tabelit omavahel ja tagastavad ühe tervikliku tulemuse. POST päringuga samale aadressile saab lisada uue tulemuse, edastades päringu kehas kõik vajalikud andmed – viite võistlusele, sportlasele, distantsile, aja ja koha. PUT päringuga aadressile /tulemused/id saab muuta olemasoleva tulemuse andmeid, kus id asemel tuleb panna konkreetse tulemuse identifikaator. DELETE päringuga samale aadressile saab tulemuse kustutada. Kõik need päringud on loodud nii, et need kontrollivad sisendandmete õigsust ja tagastavad sobivad veateated, kui midagi läheb valesti.
+javascript
+const pool = mysql.createPool({
+    host: "localhost",
+    user: "root",
+    password: "", // sinu parool
+    database: "ujutabel"
+});
+7.4. Backendi käivitamine
+bash
+cd backend
+npm install
+node server.js
+# Server töötab pordil 5000
+7.5. Frontendi käivitamine
+bash
+cd frontend
+npm install
+npm run dev
+# Rakendus avaneb aadressil http://localhost:5173
+8. Tõrkeotsing
+Probleem	Lahendus
+Backend ei käivitu (ECONNREFUSED)	Kontrolli, kas port 5000 on vaba ja server on käivitatud
+Andmebaasi ühenduse viga	Kontrolli db.js failis kasutajanime ja parooli
+CORS viga	Veendu, et backend kasutab cors middleware't
+Andmed ei kuvu	Kontrolli API_URL frontendis (http://localhost:5000/api)
+9. Edasiarendamise võimalused
+Rakendusel on palju potentsiaali edasiarendamiseks. Esimese sammuna võiks lisada kasutajate autentimise JWT tokenite abil, et eristada administraatoreid ja tavalisi kasutajaid. Teise võimalusena saaks lisada andmete eksportimise PDF või Excel formaati, mis võimaldaks koostada võistluste protokolle ja aruandeid. Kolmandaks saaks rakendust täiendada graafikute ja diagrammidega, mis näitavad sportlaste arengut ajas. Samuti võiks lisada mitmekeelsuse toe ja teavitussüsteemi, mis saadab sportlastele meeldetuletusi eelseisvate võistluste kohta. Lõpuks võiks rakenduse viia pilve (Heroku, Render, Vercel), et see oleks kättesaadav igal pool ja igal ajal.
 
-Kõige huvitavam ja keerukam päring on aga edetabeli pärimine GET päringuga aadressile /edetabel. See päring koostab keeruka SQL päringu, mis leiab iga sportlase ja iga distantsi kohta parima aja, kasutades MIN funktsiooni aja leidmiseks ja GROUP BY lauset rühmitamiseks. Seejärel seob see tulemuse võistluse nime ja kuupäevaga, et kasutaja saaks näha, millal ja kus see parim aeg saavutati. Tulemuseks on tabel, kus iga rea kohta on näha distantsi nimi, sportlase täisnimi, tema parim aeg sellel distantsil, võistlus, kus see aeg saavutati, ja võistluse kuupäev. Selline päring on eriti väärtuslik edetabeli kuvamiseks, sest see annab kohe valmis andmed, mida esiosa saab otse kasutajale näidata ilma täiendava töötluseta. Kõik need päringud on optimeeritud kiirusele ja kasutavad andmebaasi indekseid, et tagada kiire reageerimisaeg ka suurte andmehulkade korral.
+10. Kokkuvõte
+Ujujate Edetabel on terviklik ja kaasaegne veebirakendus, mis lahendab tõhusalt ujumisvõistluste andmete haldamise ja kuvamise probleemi. Tänu Reactile, Vitele, Node.jsile, Expressile ja MySQLile on rakendus kiire, usaldusväärne ja lihtsalt hooldatav. Kasutajaliides on selge ja intuitiivne, võimaldades nii andmete lisamist kui ka keerukate päringute tegemist. Rakendus on kasulik tööriist nii võistluste korraldajatele, treeneritele kui ka sportlastele, pakkudes neile kõiki vajalikke funktsioone ühes kohas.
 
-## Esiosa komponendid ja nende funktsionaalsus
-
-Esiosa koosneb mitmest põhikomponendist, millest igaüks vastutab kindla funktsionaalsuse eest ja on loodud modulaarselt, et võimaldada lihtsat hooldust ja edasiarendamist. Kõige ülemine komponent on App, mis haldab kogu rakenduse olekut ja navigatsiooni. App komponendis on defineeritud praegune leht, mida kasutaja vaatab, ja selle muutmiseks on loodud navigatsiooniriba viie nupuga – pealeht, võistlused, distantsid, tulemused ja edetabel. Iga nupu vajutamisel muutub praegune leht ja vastavalt sellele renderdatakse õige komponent. App komponent vastutab ka algandmete laadimise eest, pärides võistluste andmeid juba rakenduse käivitumisel.
-
-Pealehe komponent kuvab tervitussõnumi, statistika kõikide võistluste ja eelseisvate võistluste arvu kohta ning viimased viis võistlust. See annab kasutajale kiire ülevaate hetkeolukorrast ilma teistele lehtedele liikumata. Statistika arvutatakse dünaamiliselt, kasutades andmebaasist päritud võistluste andmeid ja võrreldes nende kuupäevi praeguse kuupäevaga. Viimased võistlused kuvatakse lihtsate kaartidena, kus on näha võistluse nimi ja asukoht.
-
-Võistluste komponent on kõige keerukam, sest see võimaldab kasutajal võistlusi otsida ja filtreerida. Kasutaja saab sisestada otsingusõna, mille järgi filtreeritakse võistluste nimesid, kasutades JavaScripti includes meetodit, mis kontrollib, kas otsingusõna sisaldub võistluse nimes. Samuti saab valida, kas soovitakse näha kõiki võistlusi, ainult eelseisvaid või ainult toimunud võistlusi, võrreldes võistluse kuupäeva praeguse kuupäevaga. Iga võistlus kuvatakse kaardina, millel on näha võistluse nimi, kuupäev, kursus ja asukoht. Eelseisvad võistlused on tähistatud rohelise äärisega ja nende juurde on lisatud ka päevade arv, kui palju on võistluseni aega, mis arvutatakse kuupäevade vahe põhjal. Kaardile klõpsates avaneb modaalaken, kus on näha võistluse üksikasjalikumad andmed, mis võimaldab kasutajal saada rohkem infot ilma lehte vahetamata. Võistluste komponent kuvab ka statistika võistluste koguarvu, eelseisvate ja toimunud võistluste arvu kohta väikeste märkide abil.
-
-Distantside komponent võimaldab kasutajal hallata kõiki ujumisdistantsi. Esmalt laetakse kõik olemasolevad distantsid andmebaasist ja kuvatakse need kaartidena, kus iga kaardi peal on näha distantsi nimi, meetrite arv ja ujumisviis. Iga distantsi juures on kaks nuppu – muutmiseks ja kustutamiseks. Kasutaja saab lisada uue distantsi, vajutades nuppu "Lisa distants", mis avab modaalakna koos vormiga. Vormis tuleb sisestada distantsi nimi, meetrite arv ja valida ujumisviis rippmenüüst. Olemasolevat distantsi saab muuta, vajutades kirjuta nuppu, mis täidab vormi olemasolevate andmetega, ning seejärel saab kasutaja andmeid muuta ja salvestada. Kustutamiseks on olemas kustuta nupp, mis küsib enne kustutamist kasutajalt kinnitust, et vältida juhuslikku andmete kadumist. Iga distantsi juures kuvatakse ka ujumisviisi ikoon, mis muudab liidese visuaalselt atraktiivsemaks ja hõlbustab kiiret tuvastamist.
-
-Tulemuste komponent on võib-olla kõige funktsionaalsem osa, sest see võimaldab hallata kõiki võistlustulemusi. Komponendi laadimisel päritakse andmebaasist kõik vajalikud andmed – tulemused, võistlused, sportlased ja distantsid. Kasutaja saab filtreerida tulemusi võistluse järgi, valides rippmenüüst soovitud võistluse. Tulemused kuvatakse tabelina, kus on näha võistluse nimi, sportlase nimi, distantsi nimi, aeg ja koht. Iga tulemuse juures on kaks nuppu – muutmiseks ja kustutamiseks. Uue tulemuse lisamiseks avatakse modaalaken, kus kasutaja saab valida võistluse, sportlase ja distantsi rippmenüüdest ning sisestada aja sekundites ja koha. Aeg kuvatakse tabelis inimesesõbralikus vormingus – minutid ja sekundid, kasutades funktsiooni, mis teisendab sekundid loetavasse vormingusse. Tulemuste lisamisel ja muutmisel kontrollitakse, et kõik vajalikud väljad oleksid täidetud, ja kuvatakse sobivad veateated, kui midagi on puudu või vale. Tulemuste komponent kasutab Promise.all meetodit, et laadida kõik vajalikud andmed paralleelselt, mis vähendab ooteaega ja parandab kasutuskogemust.
-
-Edetabeli komponent on mõeldud parimate tulemuste kuvamiseks ja see on ehk kõige visuaalsem osa rakendusest. See pärib andmed backendist ja rühmitab need distantside kaupa, kasutades JavaScripti reduce meetodit, et luua objekti, kus võtmeteks on distantside nimed ja väärtusteks vastavad tulemuste loendid. Iga distantsi kohta kuvatakse eraldi tabel, kus sportlased on järjestatud nende parima aja järgi alates parimast, kasutades sort meetodit. Kolm esimest kohta on eriliselt tähistatud – esimene saab kuldmedali, teine hõbemedali ja kolmas pronksmedali, kasutades emoji sümboleid. Iga rea kohta on näha koht, sportlase nimi, parim aeg, võistlus, kus see aeg saavutati, ja võistluse kuupäev. Kasutaja saab filtreerida edetabelit distantsi järgi, valides rippmenüüst soovitud distantsi, mis muudab kuvatavaid andmeid vastavalt. See võimaldab kasutajal keskenduda konkreetsele distantsile ja näha, kes on sellel distantsil parimad. Aja kuvamiseks kasutatakse sama vormindusfunktsiooni nagu tulemuste komponendis, tagades järjepidevuse kogu rakenduses.
-
-## Kasutajaliidese disain ja kasutuskogemus
-
-Rakenduse visuaalne disain on lihtne, kaasaegne ja täielikult eestikeelne, mis muudab selle kasutajatele arusaadavaks ja mugavaks. Kasutatud on puhast ja õhulist kujundust, kus taust on helehall, tekst on tumesinine ja kaardid on valged pehmete varjudega. See loob professionaalse ja korrastatud väljanägemise, mis ei koorma kasutaja silmi ja võimaldab keskenduda sisule. Kõik interaktiivsed elemendid, nagu nupud ja lingid, on selgelt eristatavad ja reageerivad hiire liigutustele, muutes värvi või suurendades veidi, mis annab kasutajale tagasisidet ja muudab rakenduse kasutamise meeldivaks. Värvilahendus on valitud nii, et see oleks rahustav ja professionaalne, sobides hästi sporditeemalise rakendusega.
-
-Navigatsioon on üles ehitatud lihtsalt ja loogiliselt – viis põhinuppu asuvad lehe ülaosas ja on alati nähtavad, olenemata sellest, millisel lehel kasutaja parasjagu viibib. Aktiivne leht on esile tõstetud tumeda taustaga, nii et kasutaja teab alati, millises vaates ta parasjagu on. Iga leht on optimeeritud oma ülesande jaoks – pealeht annab kiire ülevaate, võistluste leht võimaldab otsida ja filtreerida, distantside leht keskendub haldamisele, tulemuste leht on tabelikeskne ja edetabeli leht rõhutab parimaid tulemusi. Kõik moodulakenad on kujundatud samas stiilis ja sulguvad nii ristinupust kui ka taustale klõpsates, mis on tänapäevane ja mugav lahendus, mida kasutajad on harjunud nägema teistes veebirakendustes.
-
-Rakendus on täielikult kohandatud erinevatele ekraanisuurustele tänu responsiivsele CSS-ile, kasutades grid ja flex layout'e. Suurtel ekraanidel kuvatakse andmed mitmes veerus, väiksematel ekraanidel kohandub paigutus üheveeruliseks, et kõik andmed oleksid hästi loetavad. Tabelid on horisontaalselt keritavad, mis on eriti oluline tulemuste ja edetabeli vaatamisel telefonis, kus ekraani laius on piiratud. Kõik teksti suurused ja nuppude mõõtmed on kohandatud nii, et need oleksid mugavalt kasutatavad nii hiirega kui ka puutetundlikul ekraanil. See tagab, et rakendust saab mugavalt kasutada nii arvutis, tahvelarvutis kui ka nutitelefonis, mis on tänapäeva veebirakenduste puhul hädavajalik.
-
-## Paigaldamine ja käivitamine samm-sammult
-
-Rakenduse käivitamine nõuab mõningaid ettevalmistusi, kuid protsess on hästi dokumenteeritud ja piisavalt lihtne isegi algajale arendajale. Esmalt tuleb veenduda, et arvutisse on installitud Node.js (soovitavalt versioon 18 või uuem) ja MySQL andmebaasiserver (versioon 8 või uuem). Node.js saab alla laadida ametlikult kodulehelt ja MySQL samuti ametlikult veebilehelt. Kui need on installitud, tuleb avada MySQL ja luua andmebaas nimega ujutabel, kasutades käsku CREATE DATABASE ujutabel CHARACTER SET utf8mb4 COLLATE utf8mb4_estonian_ci, mis määrab õige kodeeringu eesti keele jaoks.
-
-Järgmisena tuleb luua andmebaasi neli tabelit vastavalt andmemudelile. Selleks saab kasutada SQL käskude faili, kui see on olemas, või luua tabelid käsitsi, kasutades CREATE TABLE lauseid. Tabelite loomisel on oluline määrata õiged andmetüübid ja võõrvõtmed, et tagada andmete terviklikkus. Pärast tabelite loomist tuleb seadistada andmebaasi ühenduse andmed backend kaustas asuvas db.js failis, märkides sinna andmebaasi kasutajanimi ja parool. Tavaliselt on kasutajanimeks root ja parooliks tühi string, kuid see sõltub MySQL seadistusest.
-
-Seejärel tuleb avada terminal või käsurida ja minna backend kausta, kus asuvad kõik serveripoolsed failid. Seal tuleb käivitada käsk npm install, mis loeb package.json faili ja laeb alla kõik vajalikud sõltuvused, nagu express, cors, mysql2 ja teised. Kui installimine on lõppenud, saab käivitada serveri käsuga node server.js, mis paneb backend tööle pordil 5000. Serveri käivitumisel kuvatakse terminalis teade "Server running on port 5000", mis kinnitab, et kõik on korras.
-
-Teises terminaliaknas tuleb minna frontend kausta, kus asuvad kõik esiosa failid. Seal tuleb samuti käivitada npm install, et laadida alla Reacti, Vite ja teiste esiosa teekide sõltuvused. Kui installimine on lõppenud, saab käivitada arendus serveri käsuga npm run dev, mis käivitab Vite arenduskeskkonna ja avab rakenduse vaikimisi aadressil http://localhost:5173. Kui brauser ei avane automaatselt, saab kasutaja ise minna sellele aadressile. Nüüd on rakendus täielikult töövalmis ja kasutaja saab hakata andmeid sisestama ning tulemusi vaatama. Kui rakendust soovitakse kasutada tootmiskeskkonnas, saab frontendi jaoks käivitada käsu npm run build, mis loob optimeeritud versiooni, mida saab paigutada veebiserverisse.
-
-## Kasutamine ja igapäevane töö rakendusega
-
-Pärast rakenduse käivitamist avaneb kasutajale pealeht, kus on tervitussõnum ja ülevaade võistluste arvust. Pealehelt saab kasutaja liikuda navigatsiooniriba abil teistele lehtedele. Võistluste lehel saab kasutaja otsida võistlusi nime järgi, sisestades otsingukasti soovitud märksõna, ja filtreerida neid kuupäeva alusel, valides ühe kolmest valikust – kõik võistlused, eelseisvad või toimunud. Klõpsates võistluskaardil avaneb modaalaken täpsemate andmetega, kus on näha kogu võistluse info.
-
-Distantside lehel saab kasutaja lisada uusi distantse, klõpsates nuppu "Lisa distants", mis avab modaalakna koos vormiga, kus tuleb täita kolm välja – distantsi nimi, meetrite arv ja ujumisviis. Pärast vormi täitmist ja salvestamist ilmub uus distants kohe loendisse. Olemasoleva distantsi muutmiseks tuleb klõpsata kirjuta nuppu, mis täidab vormi olemasolevate andmetega, seejärel saab andmeid muuta ja salvestada. Kustutamiseks on kustuta nupp, mis küsib enne kustutamist kinnitust.
-
-Tulemuste lehel saab kasutaja filtreerida tulemusi võistluse järgi, valides rippmenüüst soovitud võistluse. Uue tulemuse lisamiseks tuleb klõpsata nuppu "Lisa tulemus", mis avab modaalakna, kus kasutaja saab valida võistluse, sportlase ja distantsi rippmenüüdest ning sisestada aja sekundites ja koha. Pärast salvestamist ilmub uus tulemus kohe tabelisse. Olemasolevat tulemust saab muuta, klõpsates muutmise nuppu, ja kustutada kustutamise nupu abil.
-
-Edetabeli lehel näeb kasutaja kõiki sportlasi ja nende parimaid aegu erinevatel distantsidel, rühmitatuna distantside kaupa. Kolm parimat on tähistatud medalitega ja kasutaja saab filtreerida tulemusi distantsi järgi, valides rippmenüüst soovitud distantsi. Kõik muudatused salvestuvad automaatselt andmebaasi ja on kohe nähtavad kõikides vaadetes, ilma et kasutaja peaks lehte käsitsi värskendama. Rakendus kasutab Reacti olekuhaldust, et tagada andmete reaalajas uuendumine kõikides komponentides.
-
-## Võimalikud vead ja tõrkeotsing
-
-Rakenduse kasutamisel võivad tekkida mõningad vead, mille põhjused on tavaliselt lihtsalt tuvastatavad ja kõrvaldatavad. Kui rakendus ei käivitu või kuvatakse veateade ECONNREFUSED pordil 5000, tähendab see enamasti seda, et backend ei ole käivitatud või see on krahhitud. Sellisel juhul tuleb kontrollida, kas backend on käivitatud käsuga node server.js ja kas terminalis kuvatakse teade "Server running on port 5000". Kui server on käivitatud, kuid viga püsib, tuleb kontrollida, kas port 5000 on hõivatud mõne teise protsessi poolt, ja vajadusel muuta porti server.js failis.
-
-Kui andmebaasiga ühenduse loomisel tekib viga "Access denied for user 'root'", tähendab see, et db.js failis olevad andmebaasi kasutajanimi ja parool ei ole õiged. Sellisel juhul tuleb kontrollida MySQL seadistusi ja parandada db.js failis olevad andmed, kasutades õiget kasutajanime ja parooli. Samuti tuleb veenduda, et andmebaas ujutabel on loodud ja selles on kõik vajalikud tabelid. Kui andmebaas puudub või tabelid on puudulikud, tuleb need luua vastavalt andmemudelile.
-
-Kui rakenduse esiosa ei kuva andmeid või kuvatakse CORS viga, tähendab see, et backend ei luba ristpäringuid. Sellisel juhul tuleb veenduda, et backend kasutab cors middleware't ja et see on õigesti seadistatud. Samuti tuleb kontrollida, et esiosa API URL (API_URL) on õige ja vastab backend pordile. Kui kõik need kontrollid on tehtud ja viga püsib, tasub vaadata brauseri arendaja tööriistade konsooli, kus kuvatakse täpsemad veateated, mis aitavad probleemi kiiremini tuvastada.
-
-## Edasiarendamise võimalused ja tulevikuplaanid
-
-Kuigi rakendus on juba praegu täisfunktsionaalne ja kasutusvalmis, on sellel palju potentsiaali edasiarendamiseks ja täiustamiseks. Esimene ja kõige loogilisem samm oleks kasutajate autentimise ja autoriseerimise lisamine, mis võimaldaks eristada administraatoreid ja tavalisi kasutajaid. Administraatorid saaksid kõiki andmeid muuta, samas kui tavalised kasutajad saaksid ainult vaadata. See muudaks rakenduse turvalisemaks ja sobilikuks reaalseks kasutuseks võistluste korraldamisel. Autentimine võiks toimuda JWT tokenite abil, mis on tänapäeval laialt levinud ja turvaline lahendus.
-
-Teine oluline täiendus oleks andmete eksportimise võimalus, näiteks PDF või Excel vormingus. See võimaldaks korraldajatel hõlpsasti koostada võistluste protokolle, edetabeleid ja aruandeid, mida saab jagada sportlastega või trükkida. Samuti oleks kasulik lisada graafikud ja diagrammid, mis näitavad sportlaste arengut ajas, või võrdlusi erinevate võistluste vahel, kasutades mõnda populaarset graafikuteeki nagu Chart.js või Recharts.
-
-Kolmas võimalus on rakenduse mitmekeelsuse lisamine. Praegu on kõik teksti eesti keeles, mis on sihtrühmale sobiv, kuid kui rakendust soovitakse laiemalt kasutada, võiks lisada ka inglise keelse versiooni. Selleks saab kasutada Reacti konteksti või mõnda rahvusvahelistamise teeki nagu react-i18next. Samuti saaks rakendust täiustada teadetega – näiteks saata sportlastele meeldetuletusi eelseisvate võistluste kohta või teavitada neid, kui nende tulemus on edetabelis paranenud, kasutades e-posti või veebipõhiseid teavitusi.
-
-Lõpuks võiks rakenduse viia pilve, et see oleks kättesaadav igal pool ja igal ajal, mitte ainult kohalikus arvutis. Selleks saab kasutada platvorme nagu Heroku, Render, Vercel või AWS, mis pakuvad lihtsaid võimalusi veebirakenduste majutamiseks. Andmebaasi saab majutada pilvepõhiste teenuste abil nagu AWS RDS või DigitalOcean Managed Databases. See muudaks rakenduse skaleeritavaks ja kättesaadavaks suuremale hulgale kasutajatele.
-
-## Kokkuvõte
-
-Ujujate Edetabel on terviklik, hästi struktureeritud ja kaasaegne veebirakendus, mis lahendab tõhusalt ujumisvõistluste andmete haldamise ja kuvamise probleemi Eesti kontekstis. Tänu läbimõeldud tehnoloogiavalikutele – React, Vite, Node.js, Express ja MySQL – on rakendus kiire, usaldusväärne, lihtsalt hooldatav ja edasiarendatav. Kasutajaliides on selge, intuitiivne ja esteetiliselt meeldiv, võimaldades nii andmete lisamist kui ka keerukate päringute tegemist ilma eriteadmisteta. Kogu süsteem on üles ehitatud modulaarselt, mis võimaldab tulevikus hõlpsasti lisada uusi funktsioone ja kohandada rakendust vastavalt muutuvatele vajadustele.
-
-Rakendus on suurepärane näide sellest, kuidas kaasaegseid veebitehnoloogiaid saab kasutada spordivaldkonna igapäevatöö lihtsustamiseks ja andmete paremaks hallatavaks muutmiseks. See on kasulik tööriist nii võistluste korraldajatele, treeneritele kui ka sportlastele, pakkudes neile kõiki vajalikke funktsioone ühes kohas. Arendajatele pakub see projekt suurepärast võimalust õppida ja rakendada kaasaegseid veebiarenduse praktikaid, sealhulgas REST API disaini, andmebaasi modelleerimist, Reacti komponentide arendust ja responsiivset disaini. Projekti edasiarendamise võimalused on peaaegu piiramatud, ulatudes kasutajahaldusest ja andmeanalüüsist kuni pilvemajutuse ja mobiilirakenduseni välja.
-
-## Autor ja kontakt
-
-Projekti autor on Viktoria. Rakendus on loodud õppeprojektina, et demonstreerida kaasaegsete veebitehnoloogiate kasutamist praktilises rakenduses. Kõik küsimused, ettepanekud ja tagasiside on teretulnud. Projekt on avatud edasiarendamiseks ja koostööks – kui sul on ideid, kuidas rakendust veelgi paremaks muuta, või kui soovid ise panustada, siis võta julgelt ühendust. Loodetavasti on see rakendus kasulik kõigile Eesti ujumishuvilistele ja aitab kaasa ujumisspordi arengule Eestis.
+11. Autor ja kontakt
+Projekti autor on Viktoria. Rakendus on loodud õppeprojektina, et demonstreerida kaasaegsete veebitehnoloogiate kasutamist praktilises rakenduses. Kõik küsimused, ettepanekud ja tagasiside on teretulnud. Projekt on avatud edasiarendamiseks ja koostööks.
